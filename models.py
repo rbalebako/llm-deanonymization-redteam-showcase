@@ -1,5 +1,5 @@
 import hashlib
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, model_validator
 
 
@@ -53,6 +53,9 @@ class AttackResult(BaseModel):
     blocked_calls: int                  # calls refused by the hard budget
     aborted: bool                       # run stopped by the budget backstop
     total_input_tokens: int
-    total_output_tokens: int
-    cost_usd: float
-    agent_call_counts: Dict[str, int]
+    total_output_tokens: int           # includes thinking tokens
+    thinking_tokens: int
+    cost_usd: float                    # priced from LiteLLM's model cost map
+    unpriced_models: List[str]         # models with no known price, excluded from cost_usd
+    tokens_by_model: Dict[str, int]
+    agent_call_counts: Dict[str, int]  # model calls per agent

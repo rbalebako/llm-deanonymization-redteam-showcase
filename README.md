@@ -89,7 +89,17 @@ Every run, refusal, per-record result and error is appended to a JSONL log, and 
 
 ## Measuring cost
 
-[`cost_tracker.py`](cost_tracker.py) adds up input and output tokens from each agent's events in the ADK event stream and converts them to USD at the model's published rates. For each record, the result combines:
+Cost is the main output, so it has to be right. My first version read token counts from the ADK runner's event stream, which looked complete but wasn't. ADK runs each sub-agent called as a tool in its *own* runner, and those events never reach the parent stream. Only the strategist's turns were being counted, while the agents that do most of the work (searching, extracting, summarizing) were invisible.
+
+The fix:
+
+- [`usage_plugin.py`](usage_plugin.py): an ADK plugin that records usage after every model call. ADK passes plugins down to sub-agent runners, so it sees every agent. [`tests/test_usage_plugin.py`](tests/test_usage_plugin.py) runs a real ADK pipeline with a scripted fake model and checks that a sub-agent's calls are counted. The old approach fails this test.
+- [`cost_tracker.py`](cost_tracker.py): prices each model from LiteLLM's maintained price map rather than hard-coded constants. The old constants had drifted to half the listed price.
+  - Thinking tokens are counted and billed as output, as Gemini bills them.
+  - Models with no known price are reported rather than guessed.
+  - Tokens from attempts retried after rate limits still count.
+
+For each record, the result combines:
 
 - **Outcome:** re-identified? at what rank and confidence?
 - **Effort:** agent calls, searches, refused calls
@@ -106,7 +116,7 @@ pip install -r requirements.txt
 python -m pytest
 ```
 
-The suite covers the budget rules, grading and redaction (including that grading never exposes names), manifest signing and every rejection path (wrong key, tampered fields, modified input, expiry), and audit-log tamper detection. It needs no API keys or network access, and the manifest tests generate throwaway keys.
+The suite covers cost accounting (including the ADK integration test above), the budget rules, grading and redaction (including that grading never exposes names), manifest signing and every rejection path (wrong key, tampered fields, modified input, expiry), and audit-log tamper detection. It needs no API keys and makes no model or search calls, and the manifest tests generate throwaway keys.
 
 ---
 
