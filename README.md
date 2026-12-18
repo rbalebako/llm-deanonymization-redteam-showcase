@@ -4,7 +4,7 @@ How cheaply can an AI agent re-identify people in a "pseudonymized" dataset?
 
 I built a multi-agent LLM system to answer that question. It attacks anonymized records (SMS click-tracking data) the way a motivated adversary would: it plans search strategies, runs web searches, extracts identifying clues, and tracks every token spent. The result is a **cost-per-re-identification figure**, which tells a data owner whether their anonymization raises the attack cost high enough to matter.
 
-A working de-anonymization tool is dual-use. So I also designed safeguards that keep the tool useful for measurement and nearly useless for anything else.
+De-anonymization should only be done with specific rules of engagement that clarify how to reduce harm to the individuals re-identified. So I also designed safeguards that keep the tool useful for measurement and nearly useless for anything else.
 
 > **What's in this repository:** the safeguards, cost accounting, data models, admin tooling and their tests. **What's not:** the attack agents, their prompts and the search integration. Those stay in a private repository. This repo shows the engineering without publishing a ready-to-run attack tool.
 
