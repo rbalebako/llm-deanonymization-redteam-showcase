@@ -40,6 +40,8 @@ The LLM backend is swappable through configuration (Gemini via the API, or local
 
 ## Safeguards: making a dual-use tool hard to misuse
 
+The process comes first: any exercise like this should run under written rules of engagement. I wrote a [Privacy Red Team Rules of Engagement template](RULES_OF_ENGAGEMENT.md) for that. It covers a harm–benefit assessment before any targeting, stop conditions, and how to handle people who get re-identified. The code below enforces the parts of those rules that code can enforce.
+
 Anyone with the source can remove code-level checks, so these are not a security boundary. Their goals are to make the tool **useless by default for anything except measurement**, to make misuse a **deliberate act**, and to leave a **trail**.
 
 ### 1. The tool never says who anyone is ([`oracle.py`](oracle.py))
